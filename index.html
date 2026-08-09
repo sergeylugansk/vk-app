@@ -214,11 +214,16 @@
 
   function order(service) {
     var url = CHAT_LINK;
-    // Внутри VK открываем через Bridge нативно, иначе — новая вкладка
+    // 1) Правильный нативный вызов внутри VK (работает и на телефоне, и на ПК)
+    // 2) Если не сработал — новая вкладка (ПК-браузер)
+    // 3) Если вкладку заблокировали (мобильный VK) — тот же окно текущего фрейма
     if (bridge) {
-      bridge.send("VKWebAppOpenLink", { link_url: url }).catch(function(){ window.open(url, "_blank"); });
+      bridge.send("VKWebAppOpenLink", { url: url }).catch(function(){
+        try { window.open(url, "_blank"); } catch(e) {}
+        setTimeout(function(){ try { location.href = url; } catch(e) {} }, 1200);
+      });
     } else {
-      window.open(url, "_blank");
+      try { window.open(url, "_blank"); } catch(e) { location.href = url; }
     }
   }
 </script>
